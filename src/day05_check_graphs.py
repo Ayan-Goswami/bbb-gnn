@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from rdkit import Chem
-from rdkit.Chem.Draw import rdMolDraw2D
+from rdkit.Chem.Draw import rdMolDraw2D  # type: ignore
 import torch
 
 from graph_featurizer import ATOM_FEAT_DIM, BOND_FEAT_DIM, smiles_to_graph
