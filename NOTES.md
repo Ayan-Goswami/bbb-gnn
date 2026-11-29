@@ -15,3 +15,15 @@
 - All six physicochemical descriptors separate the classes in the direction predicted by passive lipid diffusion: BBB+ molecules have far lower median TPSA (47.0 vs 109.6 Å²), lower MW (308 vs 407 Da), higher logP (2.79 vs 1.29), and fewer H-bond donors (mean 1.05 vs 3.16).
 - Using the 90 Å² CNS threshold alone separates the data into 87.9% BBB+ (TPSA ≤ 90 Å², n = 1,502) vs 43.8% BBB+ (TPSA > 90 Å², n = 528), explaining why a single-feature TPSA logistic regression will already be a meaningful baseline.
 - Saved overview figure to `results/figures/01_dataset_overview.png`.
+
+## Day 3: Splits & Data Leakage Audit
+- Compared TDC `random` vs `scaffold` splits (`seed=42`) using 2D Bemis-Murcko scaffolds (`includeChirality=False`).
+- Note: TDC's default `get_split()` matched the random split.
+
+| Split | Shared Unique Ring Scaffolds (Train ∩ Test) | Test Molecules Sharing a Train Scaffold | Test BBB+ Rate |
+| :--- | :--- | :--- | :--- |
+| Random | 113 / 277 (40.8%) | 215 / 406 (53.0%) | 74.6% |
+| Scaffold | 0 / 195 (0.0%) | 0 / 406 (0.0%) | 80.8% |
+
+- Extra observation: In the scaffold split, all 99 acyclic (ring-free) molecules with empty scaffold `""` are grouped together in the test set, and class balance shifts slightly across splits (74.3% train / 82.3% valid / 80.8% test).
+- **Decision:** `data/splits/scaffold_*.csv` is locked as the **primary evaluation split** for all models (Days 4–12); `data/splits/random_*.csv` is cached for secondary comparison on Day 10.
