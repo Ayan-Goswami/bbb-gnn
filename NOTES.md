@@ -27,3 +27,17 @@
 
 - Extra observation: In the scaffold split, all 99 acyclic (ring-free) molecules with empty scaffold `""` are grouped together in the test set, and class balance shifts slightly across splits (74.3% train / 82.3% valid / 80.8% test).
 - **Decision:** `data/splits/scaffold_*.csv` is locked as the **primary evaluation split** for all models (Days 4–12); `data/splits/random_*.csv` is cached for secondary comparison on Day 10.
+
+## Day 4: Metrics & Classical Baselines (Scaffold Split)
+- Built reusable `src/metrics.py` (AUROC, AUPRC, Accuracy, Balanced Accuracy, MCC, F1).
+- Trained 3 class-weighted (`class_weight='balanced'`) scikit-learn baselines on `scaffold_train.csv` and evaluated on `scaffold_valid.csv` and `scaffold_test.csv`.
+
+### Test Set Baselines (Scaffold Split, n = 406)
+| Model | AUROC | AUPRC | BalAcc | MCC | F1 | Acc |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| LogReg (TPSA only) | 0.8400 | 0.9513 | 0.7650 | 0.4815 | 0.8829 | 0.8177 |
+| RF (6 descriptors) | 0.8617 | 0.9560 | 0.7931 | 0.5475 | 0.9031 | 0.8473 |
+| RF (Morgan counts, r=2, 2048) | 0.8955 | 0.9651 | 0.7931 | 0.6184 | 0.9309 | 0.8867 |
+
+- Takeaways: TPSA alone reaches 0.8400 AUROC; adding local 2D substructure counts via Morgan fingerprints lifts AUROC to 0.8955 and MCC to 0.6184, setting a strong benchmark for the GNN.
+- Saved metrics to `results/baseline_metrics.json` and test probabilities to `results/baseline_test_preds.csv`.
