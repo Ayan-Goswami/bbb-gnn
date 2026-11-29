@@ -41,3 +41,13 @@
 
 - Takeaways: TPSA alone reaches 0.8400 AUROC; adding local 2D substructure counts via Morgan fingerprints lifts AUROC to 0.8955 and MCC to 0.6184, setting a strong benchmark for the GNN.
 - Saved metrics to `results/baseline_metrics.json` and test probabilities to `results/baseline_test_preds.csv`.
+
+## Day 5: Molecular Graph Representation
+- Built reusable `src/graph_featurizer.py` converting SMILES strings into PyTorch graph dictionaries (`x`, `edge_index`, `edge_attr`).
+- Feature dimensions: **37** binary atom features (element, degree, formal charge, hybridization, total Hs, aromatic, in-ring; each with an "Other" bucket) and **7** binary bond features (bond type, conjugated, in-ring). Every undirected bond is stored as 2 directed edges (`u -> v` and `v -> u`).
+- Unit tests passed (`src/day05_check_graphs.py`):
+  - Aspirin: 13 heavy atoms, 13 bonds -> 26 directed edges (`x: [13, 37]`, `edge_index: [2, 26]`, `edge_attr: [26, 7]`).
+  - Single-atom ion `[Na+]`: safely produces empty `[2, 0]` / `[0, 7]` edge tensors without crashing.
+  - All 2,030 molecules across `scaffold_train/valid/test` converted with 0 failures and 0 NaNs (molecule sizes span 2 to 132 heavy atoms).
+- Observed RDKit warning (`not removing hydrogen atom without neighbors`) on a few salt SMILES containing isolated `[H+]` fragments; handled cleanly by the "Other" element slot.
+- Saved atom-indexed aspirin structure to `results/figures/day05_aspirin_indices.png`.
