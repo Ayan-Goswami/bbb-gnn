@@ -55,3 +55,14 @@
 ## Day 6: Graph Batching & DataLoader
 - Built reusable `src/dataset.py` with `MoleculeGraphDataset` and `collate_graphs` (merges variable-size molecules into one disconnected super-graph by concatenating `x`/`edge_attr`, shifting `edge_index` by running atom offsets, and creating the `batch` ownership vector).
 - All Day 6 verification tests passed (`src/day06_check_batching.py`): 3-molecule batch assertions, mixed zero-edge `[Na+]` ion batching, and full shuffled epoch iteration (1,421 graphs -> 23 batches of size 64).
+
+## Day 7: From-Scratch GNN Architecture & Unit Tests
+- Built `src/model.py` in pure PyTorch (no PyTorch Geometric):
+  - Pure-PyTorch scatter ops (`scatter_sum`, `scatter_mean`, `scatter_max` via `index_add` and `scatter_reduce`).
+  - `MessagePassingLayer`: `ReLU(h[src] + bond_emb)` -> `scatter_sum` -> 2-layer MLP update + residual connection + `LayerNorm`.
+  - `BBBGNN`: atom encoder (`37 -> 128`), 4 message-passing layers (4-hop receptive field), concatenated `mean + max + sum` readout (`384`-dim), and 2-layer MLP logit head (**257,281 trainable parameters**).
+- All unit tests passed (`src/day07_check_model.py`):
+  - Scatter helpers hand-check (including negative-value `scatter_max`): PASSED.
+  - Output shape test: batch of 8 -> `(8,)`, single zero-edge `[Na+]` ion -> `(1,)`, 0 NaNs.
+  - Permutation invariance on aspirin (scrambled atoms & edges): original `1.485561` vs permuted `1.485561` (`diff = 0.00e+00 < 1e-5`).
+  - Overfit test (32 balanced molecules, 200 steps): loss dropped `1.04065 -> 0.00004`, accuracy `50.0% -> 100.0%`.
