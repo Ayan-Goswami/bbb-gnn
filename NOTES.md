@@ -51,3 +51,7 @@
   - All 2,030 molecules across `scaffold_train/valid/test` converted with 0 failures and 0 NaNs (molecule sizes span 2 to 132 heavy atoms).
 - Observed RDKit warning (`not removing hydrogen atom without neighbors`) on a few salt SMILES containing isolated `[H+]` fragments; handled cleanly by the "Other" element slot.
 - Saved atom-indexed aspirin structure to `results/figures/day05_aspirin_indices.png`.
+
+## Day 6: Graph Batching & DataLoader
+- Built reusable `src/dataset.py` with `MoleculeGraphDataset` and `collate_graphs` (merges variable-size molecules into one disconnected super-graph by concatenating `x`/`edge_attr`, shifting `edge_index` by running atom offsets, and creating the `batch` ownership vector).
+- All Day 6 verification tests passed (`src/day06_check_batching.py`): 3-molecule batch assertions, mixed zero-edge `[Na+]` ion batching, and full shuffled epoch iteration (1,421 graphs -> 23 batches of size 64).
