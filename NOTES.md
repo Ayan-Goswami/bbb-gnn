@@ -66,3 +66,13 @@
   - Output shape test: batch of 8 -> `(8,)`, single zero-edge `[Na+]` ion -> `(1,)`, 0 NaNs.
   - Permutation invariance on aspirin (scrambled atoms & edges): original `1.485561` vs permuted `1.485561` (`diff = 0.00e+00 < 1e-5`).
   - Overfit test (32 balanced molecules, 200 steps): loss dropped `1.04065 -> 0.00004`, accuracy `50.0% -> 100.0%`.
+
+  ## Day 8: Single-Seed GNN Training Loop (Seed 0)
+- Built reusable `src/train_utils.py` (class-weighted `BCEWithLogitsLoss` with `pos_weight = N_neg / N_pos`, `AdamW` lr=1e-3, weight_decay=1e-4, gradient clipping max_norm=5.0, batch size 64, early stopping on validation AUROC with patience=25) and `src/day08_train_single.py`.
+- Training dynamics (Seed 0, CPU time: 291.0s):
+  - Best validation AUROC: **0.8387** at epoch 42 (early stopping triggered at epoch 67 as train loss kept dropping to 0.0795 while val AUROC plateaued around 0.81–0.83).
+  - Saved learning curves to `results/figures/02_learning_curves.png` and metrics to `results/day08_single_seed.json`.
+- Held-out scaffold test score (Seed 0):
+  - **AUROC: 0.8760** | AUPRC: 0.9557 | BalAcc: 0.7880 | MCC: 0.4782 | F1: 0.8471 | Acc: 0.7759.
+  - Already outperforms LogReg (TPSA: 0.8400) and RF (6 descriptors: 0.8617) on AUROC purely from molecular graphs, trailing RF (Morgan counts: 0.8955) by ~0.020 on a single seed.
+  - Note: lower MCC at the 0.50 cutoff reflects conservative probability calibration from `pos_weight < 1` on an 80.8% BBB+ test split (strong Balanced Accuracy of 0.7880 confirms balanced class recall).
