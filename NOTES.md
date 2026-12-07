@@ -76,3 +76,25 @@
   - **AUROC: 0.8760** | AUPRC: 0.9557 | BalAcc: 0.7880 | MCC: 0.4782 | F1: 0.8471 | Acc: 0.7759.
   - Already outperforms LogReg (TPSA: 0.8400) and RF (6 descriptors: 0.8617) on AUROC purely from molecular graphs, trailing RF (Morgan counts: 0.8955) by ~0.020 on a single seed.
   - Note: lower MCC at the 0.50 cutoff reflects conservative probability calibration from `pos_weight < 1` on an 80.8% BBB+ test split (strong Balanced Accuracy of 0.7880 confirms balanced class recall).
+
+## Day 9: 5-Seed GNN Training & Probability Ensemble (Scaffold Split)
+- Trained 5 independent seeds (`0–4`) using `src/day09_train_ensemble.py` (4 layers, hidden=128, dropout=0.2, lr=1e-3, AdamW, patience=25; total CPU runtime: 32.0 min).
+- Saved `results/config.json`, `results/gnn_metrics.json`, `results/gnn_histories.json`, `results/gnn_valid_preds.csv`, `results/gnn_test_preds.csv`, and git-ignored checkpoints `results/checkpoints/gnn_seed0..4.pt`.
+
+### Per-Seed Variance (Scaffold Split)
+- Validation AUROC across 5 seeds: **0.8465 ± 0.0100** (ensemble: **0.8629**)
+- Test AUROC ranged from **0.8191** (seed 1, best epoch 96) to **0.8680** (seed 0, best epoch 42), confirming notable run-to-run variance on 1,421 training graphs.
+
+### Honest Test Comparison: GNN vs Classical Baselines (Scaffold Split, n = 406)
+| Model | AUROC | AUPRC | BalAcc | MCC | F1 | Acc |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| LogReg (TPSA only) | 0.8400 | 0.9513 | 0.7650 | 0.4815 | 0.8829 | 0.8177 |
+| RF (6 descriptors) | 0.8617 | 0.9560 | 0.7931 | 0.5475 | 0.9031 | 0.8473 |
+| RF (Morgan counts, r=2, 2048) | 0.8955 | 0.9651 | 0.7931 | 0.6184 | 0.9309 | 0.8867 |
+| GNN (5-seed mean ± std) | 0.8435 ± 0.0182 | 0.9469 ± 0.0086 | 0.7696 ± 0.0094 | 0.4807 ± 0.0148 | 0.8772 ± 0.0084 | 0.8108 ± 0.0108 |
+| **GNN (5-seed ensemble)** | **0.8573** | **0.9530** | **0.7824** | **0.5148** | **0.8910** | **0.8300** |
+
+- Takeaways:
+  - Ensembling all 5 seeds improved every metric over the 5-seed mean (+0.0138 test AUROC, +0.0341 test MCC) and lifted validation AUROC above every single individual seed (0.8629).
+  - The pure-graph GNN ensemble beats TPSA Logistic Regression and approaches the 6-descriptor RF, while trailing Morgan-count RF (~0.038 AUROC gap)—consistent with published small-data cheminformatics benchmarks.
+  - Next (Day 10): test adding the 6 global descriptors at readout (ablation) and tuning model capacity/dropout strictly on validation AUROC.
